@@ -1,0 +1,1 @@
+ALTER TABLE public.sessions ENABLE ROW LEVEL SECURITY;
