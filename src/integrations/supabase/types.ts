@@ -25,6 +25,7 @@ export type Database = {
           target_id: string | null
           target_type: string | null
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           admin_user_id?: string | null
@@ -60,6 +61,7 @@ export type Database = {
           trusted_device: boolean
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           contact_id: string
           created_at?: string
@@ -120,11 +122,13 @@ export type Database = {
           note: string | null
           phone: string
           photo_url: string | null
+          plain_phones: string | null
           secret_code_hash: string | null
           telegram: string | null
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           added_by?: string
           address?: string | null
@@ -143,6 +147,7 @@ export type Database = {
           note?: string | null
           phone: string
           photo_url?: string | null
+          plain_phones?: string | null
           secret_code_hash?: string | null
           telegram?: string | null
           updated_at?: string
@@ -166,6 +171,7 @@ export type Database = {
           note?: string | null
           phone?: string
           photo_url?: string | null
+          plain_phones?: string | null
           secret_code_hash?: string | null
           telegram?: string | null
           updated_at?: string
@@ -180,6 +186,7 @@ export type Database = {
           message_id: string
           previous_content: string
         }
+        ComputedFields: never
         Insert: {
           edited_at?: string
           id?: string
@@ -202,6 +209,7 @@ export type Database = {
           message_id: string
           reactor_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -237,6 +245,7 @@ export type Database = {
           sender_id: string
           unsent_at: string | null
         }
+        ComputedFields: never
         Insert: {
           content?: string | null
           created_at?: string
@@ -313,6 +322,7 @@ export type Database = {
           phone: string
           used: boolean | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string | null
@@ -340,6 +350,7 @@ export type Database = {
           session_token: string
           used: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -365,6 +376,7 @@ export type Database = {
           id: string
           key: string
         }
+        ComputedFields: never
         Insert: {
           action_type: string
           attempted_at?: string
@@ -379,12 +391,53 @@ export type Database = {
         }
         Relationships: []
       }
+      sessions: {
+        Row: {
+          contact_id: string
+          created_at: string | null
+          expires_at: string
+          id: string
+          user_agent: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contact_id: string
+          created_at?: string | null
+          expires_at: string
+          id?: string
+          user_agent?: string | null
+        }
+        Update: {
+          contact_id?: string
+          created_at?: string | null
+          expires_at?: string
+          id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sessions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sessions_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_presence: {
         Row: {
           contact_id: string
           is_online: boolean
           last_seen_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_id: string
           is_online?: boolean
@@ -429,10 +482,12 @@ export type Database = {
           name: string | null
           note: string | null
           phone: string | null
+          plain_phones: string | null
           telegram: string | null
           updated_at: string | null
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           birthday?: string | null
@@ -447,6 +502,7 @@ export type Database = {
           name?: string | null
           note?: string | null
           phone?: string | null
+          plain_phones?: string | null
           telegram?: string | null
           updated_at?: string | null
           whatsapp?: string | null
@@ -465,6 +521,7 @@ export type Database = {
           name?: string | null
           note?: string | null
           phone?: string | null
+          plain_phones?: string | null
           telegram?: string | null
           updated_at?: string | null
           whatsapp?: string | null
@@ -482,7 +539,10 @@ export type Database = {
         }
         Returns: undefined
       }
-      _current_request_ip: { Args: never; Returns: unknown }
+      _current_request_ip: {
+        Args: Record<PropertyKey, never>
+        Returns: unknown
+      }
       check_rate_limit: {
         Args: { p_action_type: string; p_key: string }
         Returns: boolean
@@ -509,7 +569,10 @@ export type Database = {
             }
             Returns: Json
           }
-      current_chat_session_contact: { Args: never; Returns: string }
+      current_chat_session_contact: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       delete_admin_message: { Args: { p_message_id: string }; Returns: boolean }
       delete_message: {
         Args: { p_message_id: string; p_token: string }
@@ -537,7 +600,7 @@ export type Database = {
         }[]
       }
       get_admin_chat_users: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
           last_message_at: string
@@ -546,7 +609,10 @@ export type Database = {
           photo_url: string
         }[]
       }
-      get_admin_contact_id: { Args: never; Returns: string }
+      get_admin_contact_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_admin_messages: {
         Args: { p_other_id: string }
         Returns: {
@@ -572,7 +638,7 @@ export type Database = {
         }[]
       }
       get_admin_unread_counts: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           sender_id: string
           unread_count: number
@@ -639,7 +705,10 @@ export type Database = {
           last_seen_at: string
         }[]
       }
-      is_current_user_admin: { Args: never; Returns: boolean }
+      is_current_user_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       list_my_chat_sessions: {
         Args: { p_token: string }
         Returns: {
@@ -705,44 +774,27 @@ export type Database = {
         Args: { p_session_id: string; p_token: string }
         Returns: boolean
       }
-      save_contact_with_hash:
-        | {
-            Args: {
-              p_address?: string
-              p_birthday?: string
-              p_blood_group?: string
-              p_category?: string
-              p_custom_category?: string
-              p_email?: string
-              p_imo?: string
-              p_name: string
-              p_note?: string
-              p_phone: string
-              p_secret_code?: string
-              p_whatsapp?: string
-            }
-            Returns: string
-          }
-        | {
-            Args: {
-              p_address?: string
-              p_birthday?: string
-              p_blood_group?: string
-              p_category?: string
-              p_custom_category?: string
-              p_email?: string
-              p_facebook?: string
-              p_imo?: string
-              p_name: string
-              p_note?: string
-              p_phone: string
-              p_photo_url?: string
-              p_secret_code?: string
-              p_telegram?: string
-              p_whatsapp?: string
-            }
-            Returns: string
-          }
+      save_contact_with_hash: {
+        Args: {
+          p_address?: string
+          p_birthday?: string
+          p_blood_group?: string
+          p_category?: string
+          p_custom_category?: string
+          p_email?: string
+          p_facebook?: string
+          p_imo?: string
+          p_name: string
+          p_note?: string
+          p_phone: string
+          p_photo_url?: string
+          p_plain_phones?: string
+          p_secret_code?: string
+          p_telegram?: string
+          p_whatsapp?: string
+        }
+        Returns: string
+      }
       send_admin_message:
         | {
             Args: {
@@ -797,7 +849,10 @@ export type Database = {
         Args: { p_name: string; p_phone?: string }
         Returns: string
       }
-      start_email_verified_session: { Args: never; Returns: Json }
+      start_email_verified_session: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       start_otp_edit_session: {
         Args: { p_code: string; p_phone: string }
         Returns: Json
@@ -812,7 +867,10 @@ export type Database = {
         Returns: boolean
       }
       unsend_message_admin: { Args: { p_message_id: string }; Returns: boolean }
-      update_admin_presence: { Args: never; Returns: undefined }
+      update_admin_presence: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       update_contact_via_otp_session: {
         Args: {
           p_address?: string
@@ -826,6 +884,7 @@ export type Database = {
           p_name?: string
           p_note?: string
           p_photo_url?: string
+          p_plain_phones?: string
           p_session_token: string
           p_telegram?: string
           p_whatsapp?: string
@@ -836,63 +895,27 @@ export type Database = {
         Args: { p_contact_id: string; p_token: string }
         Returns: undefined
       }
-      update_verified_contact:
-        | {
-            Args: {
-              p_address?: string
-              p_birthday?: string
-              p_blood_group?: string
-              p_category?: string
-              p_custom_category?: string
-              p_email?: string
-              p_imo?: string
-              p_name?: string
-              p_note?: string
-              p_phone: string
-              p_secret_code: string
-              p_whatsapp?: string
-            }
-            Returns: boolean
-          }
-        | {
-            Args: {
-              p_address?: string
-              p_birthday?: string
-              p_blood_group?: string
-              p_category?: string
-              p_custom_category?: string
-              p_email?: string
-              p_facebook?: string
-              p_imo?: string
-              p_name?: string
-              p_note?: string
-              p_phone: string
-              p_secret_code: string
-              p_telegram?: string
-              p_whatsapp?: string
-            }
-            Returns: boolean
-          }
-        | {
-            Args: {
-              p_address?: string
-              p_birthday?: string
-              p_blood_group?: string
-              p_category?: string
-              p_custom_category?: string
-              p_email?: string
-              p_facebook?: string
-              p_imo?: string
-              p_name?: string
-              p_note?: string
-              p_phone: string
-              p_photo_url?: string
-              p_secret_code: string
-              p_telegram?: string
-              p_whatsapp?: string
-            }
-            Returns: boolean
-          }
+      update_verified_contact: {
+        Args: {
+          p_address?: string
+          p_birthday?: string
+          p_blood_group?: string
+          p_category?: string
+          p_custom_category?: string
+          p_email?: string
+          p_facebook?: string
+          p_imo?: string
+          p_name?: string
+          p_note?: string
+          p_phone: string
+          p_photo_url?: string
+          p_plain_phones?: string
+          p_secret_code: string
+          p_telegram?: string
+          p_whatsapp?: string
+        }
+        Returns: boolean
+      }
       validate_chat_session: { Args: { p_token: string }; Returns: string }
       verify_and_get_contact: {
         Args: { p_phone: string; p_secret_code: string }
@@ -911,6 +934,7 @@ export type Database = {
           note: string
           phone: string
           photo_url: string
+          plain_phones: string
           rate_limited: boolean
           telegram: string
           updated_at: string
@@ -955,12 +979,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -984,11 +1008,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1009,11 +1033,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1034,11 +1058,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -1051,11 +1075,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
