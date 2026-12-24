@@ -12,11 +12,9 @@ import {
   verifyAndGetContact,
   generateOtp,
   startOtpEditSession,
-  getContactEmailHint,
   sendEmailOtp,
   startEmailVerifiedSession,
   verifyEmailCode,
-  type ContactEmailHint,
 } from "@/lib/store";
 import { emailAuth } from "@/lib/emailAuthClient";
 import { saveMeSession } from "@/lib/userSession";
@@ -54,7 +52,6 @@ const Verify = () => {
   const [otpToken, setOtpToken] = useState("");
   const [loading, setLoading] = useState(false);
   const [trustDevice, setTrustDevice] = useState(true);
-  const [emailHint, setEmailHint] = useState<ContactEmailHint | null>(null);
   const [emailInput, setEmailInput] = useState("");
   const [emailCode, setEmailCode] = useState("");
 
@@ -242,51 +239,29 @@ const Verify = () => {
     setLoading(true);
     try {
       const result = await verifyContactByPhone(phone.trim());
-      if (!result || result.id === null) {
-        if (result?.rate_limited) {
-          toast.error("অনেকবার চেষ্টা করেছেন। ৩০ মিনিট পর আবার চেষ্টা করুন।");
-          return;
-        }
-        toast.error("এই নম্বরে কোনো তথ্য পাওয়া যায়নি");
+      if (result?.rate_limited) {
+        toast.error("অনেকবার চেষ্টা করেছেন। ৩০ মিনিট পর আবার চেষ্টা করুন।");
         return;
       }
+      // Keep the next step the same for registered and unregistered numbers.
+      // The server intentionally does not disclose contact IDs or secret-code status.
+      setStep("secret");
+    } catch {
+      toast.error("একটি সমস্যা হয়েছে");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-      let hint: ContactEmailHint | null = null;
-      try {
-        hint = await getContactEmailHint(phone.trim());
-      } catch (e) {
-        swallow("verify.emailHint", e);
-      }
-      setEmailHint(hint);
-
-      if (result.has_secret_code) {
-        setStep("secret");
-        return;
-      }
-      if (hint?.has_email) {
-        setStep("email");
-        return;
-      }
-
-      // No secret code and no email — legacy OTP step
-      const otpRes = await generateOtp(phone.trim());
-      if (otpRes === "RATE_LIMITED") {
+  const handleRequestOtp = async () => {
+    setLoading(true);
+    try {
+      const status = await generateOtp(phone.trim());
+      if (status === "RATE_LIMITED") {
         toast.error("অনেকবার চেষ্টা করেছেন। পরে আবার চেষ্টা করুন।");
         return;
       }
-      if (otpRes === "DAILY_LIMIT") {
-        toast.error("আজকের জন্য OTP সীমা শেষ। আগামীকাল আবার চেষ্টা করুন।");
-        return;
-      }
-      if (otpRes === "NOT_FOUND") {
-        toast.error("এই নম্বরে কোনো তথ্য পাওয়া যায়নি");
-        return;
-      }
-      if (otpRes === "SENT") {
-        setStep("otp");
-        return;
-      }
-      toast.error("কোড পাঠাতে সমস্যা হয়েছে");
+      setStep("otp");
     } catch {
       toast.error("একটি সমস্যা হয়েছে");
     } finally {
@@ -345,8 +320,7 @@ const Verify = () => {
     try {
       const result = await startOtpEditSession(phone.trim(), otp.trim());
       if (!result.success || !result.contact || !result.session_token) {
-        if (result.error === "NOT_FOUND") toast.error("তথ্য পাওয়া যায়নি");
-        else toast.error("OTP কোড ভুল হয়েছে");
+        toast.error("OTP কোড ভুল হয়েছে");
         return;
       }
       setOtpToken(result.session_token);
@@ -440,7 +414,7 @@ const Verify = () => {
                       />
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      যে নম্বর দিয়ে তথ্য যোগ করেছিলেন সেটাই দিন। সিক্রেট কোড না থাকলে আপনার ইমেইলে ৬ সংখ্যার কোড পাঠাব।
+                      যে নম্বর দিয়ে তথ্য যোগ করেছিলেন সেটাই দিন। সিক্রেট কোড মনে না থাকলে ইমেইল দিয়ে যাচাই করা যাবে।
                     </p>
                     <Button onClick={handlePhoneNext} variant="heirloom" className="w-full" disabled={loading}>
                       {loading ? "যাচাই হচ্ছে..." : "পরবর্তী →"}
@@ -483,15 +457,20 @@ const Verify = () => {
                     <Button onClick={handleSecretVerify} variant="heirloom" className="w-full" disabled={loading}>
                       {loading ? "যাচাই হচ্ছে..." : "ভেরিফাই করুন"}
                     </Button>
-                    {emailHint?.has_email && (
-                      <button
-                        onClick={() => setStep("email")}
-                        className="mx-auto flex items-center gap-1.5 text-xs text-heirloom-gold-deep underline-offset-4 hover:underline"
-                      >
-                        <Mail className="h-3.5 w-3.5" />
-                        সিক্রেট কোড ভুলে গেছেন? ইমেইলে কোড নিন
-                      </button>
-                    )}
+                    <button
+                      onClick={() => setStep("email")}
+                      className="mx-auto flex items-center gap-1.5 text-xs text-heirloom-gold-deep underline-offset-4 hover:underline"
+                    >
+                      <Mail className="h-3.5 w-3.5" />
+                      সিক্রেট কোড ভুলে গেছেন? ইমেইলে যাচাই করুন
+                    </button>
+                    <button
+                      onClick={handleRequestOtp}
+                      disabled={loading}
+                      className="mx-auto block text-xs text-heirloom-ink-soft underline-offset-4 hover:underline disabled:opacity-50"
+                    >
+                      ইমেইল ব্যবহার করতে পারছেন না? কোড দিয়ে চেষ্টা করুন
+                    </button>
                   </motion.div>
                 )}
 
@@ -519,7 +498,7 @@ const Verify = () => {
                       </Label>
                       <Input
                         type="email"
-                        placeholder={emailHint?.masked ?? "you@example.com"}
+                        placeholder="you@example.com"
                         value={emailInput}
                         onChange={(e) => setEmailInput(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSendEmailLink()}
@@ -528,7 +507,7 @@ const Verify = () => {
                         autoFocus
                       />
                       <p className="text-xs text-muted-foreground">
-                        আপনার তথ্যে সংরক্ষিত ইমেইলটি লিখুন — সেটি দেখতে এমন: <span className="font-medium text-heirloom-ink">{emailHint?.masked}</span>
+                        আপনার তথ্যে সংরক্ষিত ইমেইল ঠিকানাটি লিখুন।
                       </p>
                     </div>
                     <Button onClick={handleSendEmailLink} variant="heirloom" className="w-full" disabled={loading}>

@@ -349,6 +349,7 @@ export type Database = {
           phone: string
           session_token: string
           used: boolean
+          verified_email_hash: string | null
         }
         ComputedFields: never
         Insert: {
@@ -358,6 +359,7 @@ export type Database = {
           phone: string
           session_token: string
           used?: boolean
+          verified_email_hash?: string | null
         }
         Update: {
           created_at?: string
@@ -366,6 +368,7 @@ export type Database = {
           phone?: string
           session_token?: string
           used?: boolean
+          verified_email_hash?: string | null
         }
         Relationships: []
       }

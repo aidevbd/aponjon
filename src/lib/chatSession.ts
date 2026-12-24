@@ -359,7 +359,7 @@ export async function uploadChatImage(file: File, sessionToken?: string): Promis
   return fileName;
 }
 
-// Cache of signed URLs by path (valid ~1h; we refresh at 50min)
+// Signed image links expire after one minute; refresh before expiry.
 const _signedUrlCache = new Map<string, { url: string; exp: number }>();
 
 export function extractChatImagePath(urlOrPath: string): string | null {
@@ -400,7 +400,7 @@ export async function getSignedChatImageUrl(urlOrPath: string, sessionToken?: st
     if (!res.ok) return null;
     const json = await res.json().catch(() => null);
     if (!json?.signedUrl) return null;
-    _signedUrlCache.set(path, { url: json.signedUrl, exp: Date.now() + 50 * 60 * 1000 });
+    _signedUrlCache.set(path, { url: json.signedUrl, exp: Date.now() + 45 * 1000 });
     return json.signedUrl as string;
   } catch {
     // Network error or unexpected failure — degrade gracefully so message loading never fails

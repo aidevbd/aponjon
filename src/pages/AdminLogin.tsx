@@ -3,6 +3,7 @@ import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Header } from "@/components/Header";
 import { adminLogin, getSession } from "@/lib/store";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const AdminLogin = () => {
@@ -17,9 +18,13 @@ const AdminLogin = () => {
   const afterLogin = nextPath ?? "/admin/dashboard";
 
   useEffect(() => {
-    getSession().then((session) => {
-      if (session) navigate(afterLogin, { replace: true });
+    let mounted = true;
+    getSession().then(async (session) => {
+      if (!session) return;
+      const { data: isAdmin, error } = await supabase.rpc("is_current_user_admin");
+      if (mounted && !error && isAdmin) navigate(afterLogin, { replace: true });
     });
+    return () => { mounted = false; };
   }, [navigate, afterLogin]);
 
   const handleLogin = async () => {
@@ -30,6 +35,11 @@ const AdminLogin = () => {
     setLoading(true);
     try {
       await adminLogin(email, password);
+      const { data: isAdmin, error: roleError } = await supabase.rpc("is_current_user_admin");
+      if (roleError || !isAdmin) {
+        await supabase.auth.signOut();
+        throw new Error("এই অ্যাকাউন্টের অ্যাডমিন অনুমতি নেই");
+      }
       toast.success("স্বাগতম, অ্যাডমিন! 🎉");
       navigate(afterLogin, { replace: true });
     } catch (err: any) {

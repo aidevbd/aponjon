@@ -11,14 +11,31 @@ export const AdminProtectedRoute = ({ children }: { children: React.ReactNode })
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getSession().then(({ data }) => {
+    const checkAdmin = async (hasSession?: boolean) => {
+      if (hasSession === false) {
+        if (mounted) setState("unauthed");
+        return;
+      }
+
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
       if (!mounted) return;
-      setState(data.session ? "authed" : "unauthed");
-    });
+      if (sessionError || !sessionData.session) {
+        setState("unauthed");
+        return;
+      }
+
+      const { data: isAdmin, error } = await supabase.rpc("is_current_user_admin");
+      if (!mounted) return;
+      setState(!error && isAdmin ? "authed" : "unauthed");
+    };
+
+    void checkAdmin();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!mounted) return;
-      setState(session ? "authed" : "unauthed");
+      setState(session ? "loading" : "unauthed");
+      // Avoid issuing another auth request while the auth-state callback holds its lock.
+      queueMicrotask(() => { if (mounted) void checkAdmin(!!session); });
     });
 
     return () => { mounted = false; subscription.unsubscribe(); };
